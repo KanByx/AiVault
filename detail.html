@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Vault Details</title>
+  <link rel="icon" type="image/png" href="Icon.png">
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --ink: #121722;
+      --muted: #607086;
+      --line: #d9e0ea;
+      --accent: #1f7a8c;
+      --accent-strong: #155e72;
+      --shadow: 0 18px 45px rgba(18, 23, 34, 0.12);
+      --brand: #1f7a8c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Caglos", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, rgba(31, 122, 140, 0.08), transparent 34%),
+        linear-gradient(315deg, rgba(246, 174, 45, 0.12), transparent 35%),
+        var(--bg);
+    }
+
+    .app {
+      width: min(980px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 46px;
+    }
+
+    .back-link {
+      width: fit-content;
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 13px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 760;
+      box-shadow: 0 10px 28px rgba(18, 23, 34, 0.06);
+      transition: transform 180ms ease, border-color 180ms ease;
+    }
+
+    .back-link:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--brand) 42%, var(--line));
+    }
+
+    .detail-page {
+      margin-top: 24px;
+      padding: clamp(18px, 4vw, 34px);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      animation: pageIn 360ms ease both;
+    }
+
+    .selected-head {
+      display: grid;
+      grid-template-columns: 118px minmax(0, 1fr);
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .selected-logo {
+      width: 118px;
+      height: 118px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--brand);
+      font-size: 2.4rem;
+      font-weight: 850;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(217, 224, 234, 0.85);
+      box-shadow: 0 18px 30px color-mix(in srgb, var(--brand) 34%, transparent);
+      animation: flyLeft 520ms cubic-bezier(.18, .9, .25, 1.1) both;
+    }
+
+    .selected-logo::after {
+      content: attr(data-initials);
+    }
+
+    .selected-logo img {
+      position: absolute;
+      inset: 15px;
+      width: calc(100% - 30px);
+      height: calc(100% - 30px);
+      object-fit: contain;
+      background: white;
+      z-index: 1;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(2.1rem, 5vw, 4.5rem);
+      line-height: 0.95;
+      letter-spacing: 0;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--brand) 13%, white);
+      color: color-mix(in srgb, var(--brand) 70%, #14202c);
+      font-size: 0.86rem;
+      font-weight: 720;
+    }
+
+    .open-link {
+      width: 100%;
+      min-height: 52px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 2px 0 22px;
+      padding: 13px 16px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: white;
+      text-decoration: none;
+      font-weight: 820;
+      transition: transform 180ms ease, background 180ms ease;
+    }
+
+    .open-link:hover {
+      transform: translateY(-2px);
+      background: var(--accent-strong);
+    }
+
+    .open-link svg,
+    .back-link svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .note {
+      margin: 0 0 18px;
+      color: #2b3646;
+      line-height: 1.7;
+      font-size: 1.06rem;
+      animation: contentIn 460ms ease 120ms both;
+    }
+
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      animation: contentIn 460ms ease 180ms both;
+    }
+
+    .fact {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfe;
+    }
+
+    .fact strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .missing {
+      max-width: 520px;
+      margin: 80px auto 0;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    @keyframes flyLeft {
+      0% {
+        opacity: 0;
+        transform: translateX(220px) scale(0.68) rotate(18deg);
+      }
+      65% {
+        opacity: 1;
+        transform: translateX(-10px) scale(1.05) rotate(-5deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1) rotate(0);
+      }
+    }
+
+    @keyframes pageIn {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes contentIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 620px) {
+      .app {
+        width: min(100% - 22px, 980px);
+        padding-top: 18px;
+      }
+
+      .selected-head {
+        grid-template-columns: 86px minmax(0, 1fr);
+        gap: 14px;
+      }
+
+      .selected-logo {
+        width: 86px;
+        height: 86px;
+        font-size: 1.7rem;
+      }
+
+      .facts {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <a class="back-link" href="index.html" aria-label="Back to other AI">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="m15 18-6-6 6-6"></path>
+      </svg>
+      Other AI
+    </a>
+
+    <section id="detailPage" class="detail-page" aria-live="polite">
+      <div class="selected-head">
+        <div id="selectedLogo" class="selected-logo"></div>
+        <div>
+          <h1 id="selectedName"></h1>
+          <span id="selectedTag" class="tag"></span>
+        </div>
+      </div>
+
+      <a id="selectedLink" class="open-link" href="#" target="_blank" rel="noopener">
+        <span id="selectedLinkLabel">Open AI</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M7 17 17 7"></path>
+          <path d="M7 7h10v10"></path>
+        </svg>
+      </a>
+
+      <p id="selectedNote" class="note"></p>
+
+      <div class="facts">
+        <div class="fact">
+          <strong>Best For</strong>
+          <span id="selectedBest"></span>
+        </div>
+        <div class="fact">
+          <strong>Quick Tip</strong>
+          <span id="selectedTip"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="ai-catalog.js"></script>
+  <script src="ai-details.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const selectedSlug = params.get("ai");
+    const tool = window.aiTools.find((item) => item.slug === selectedSlug) || window.aiTools[0];
+    const details = window.aiToolDetails[tool.slug] || {};
+    const detailPage = document.querySelector("#detailPage");
+    const logo = document.querySelector("#selectedLogo");
+    const hasOfficialUrl = tool.officialUrl !== false;
+
+    document.title = `${tool.name} - AI Vault`;
+    detailPage.style.setProperty("--brand", tool.color);
+    logo.setAttribute("data-initials", tool.short);
+    if (hasOfficialUrl) {
+      const logoDomain = new URL(tool.url).hostname.replace(/^www\./, "");
+      logo.innerHTML = `<img src="https://www.google.com/s2/favicons?domain=${logoDomain}&sz=128" alt="${tool.name} logo" onerror="this.remove()">`;
+    } else {
+      const possibleDomain = `${tool.slug}.com`;
+      const fallbackLogo = `https://www.google.com/s2/favicons?domain=${possibleDomain}&sz=128`;
+      logo.innerHTML = `<img src="https://logo.clearbit.com/${possibleDomain}?size=128" alt="${tool.name} logo" onerror="this.onerror=()=>this.remove();this.src='${fallbackLogo}'">`;
+    }
+    document.querySelector("#selectedName").textContent = tool.name;
+    document.querySelector("#selectedTag").textContent = tool.type;
+    document.querySelector("#selectedNote").textContent = details.note || "Details are not available for this tool yet.";
+    document.querySelector("#selectedBest").textContent = details.best || "Not specified";
+    document.querySelector("#selectedTip").textContent = details.tip || "Not specified";
+    document.querySelector("#selectedLink").href = tool.url;
+    document.querySelector("#selectedLinkLabel").textContent = hasOfficialUrl ? "Open AI" : "Find official website";
+    document.querySelector("#selectedLink").setAttribute("aria-label", `${hasOfficialUrl ? "Open" : "Find the official website for"} ${tool.name}`);
+  </script>
+</body>
+</html>
